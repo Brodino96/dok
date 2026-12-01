@@ -1,11 +1,79 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
 ---
 
 <Layout>
-	<Welcome />
+  <div class="site-shell">
+    <div class="video-stage" aria-hidden="true">
+      <div id="video-player"></div>
+    </div>
+    <div class="atmosphere" aria-hidden="true"></div>
+    <div class="snow" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+
+    <main class="memorial">
+      <header class="topline">
+        <a class="wordmark" href="#home" aria-label="Un dicembre per te, inizio">UN DICEMBRE PER TE</a>
+        <span class="topline-note">Una luce che resta accesa</span>
+      </header>
+
+      <section class="tribute" id="home" aria-labelledby="tribute-title">
+        <div class="eyebrow"><span class="eyebrow-line"></span> IN RICORDO DI TE <span class="eyebrow-line"></span></div>
+        <div class="ornament" aria-hidden="true"><span>✳</span></div>
+        <h1 id="tribute-title">A te, che ci mettevi<br />in guardia.</h1>
+        <p class="dedication">Sapevi sempre quando stava per arrivare <em>L'ultimo Natale</em>.</p>
+        <div class="rule" aria-hidden="true"><span></span><span class="rule-star">✦</span><span></span></div>
+
+        <div class="memoir">
+          <p>Ogni dicembre eri sempre in guardia verso qualsiasi link in attesa di un'imboscata degli Wham! Ho provato in tutti i modi a fregarti e ogni volta ti sei difeso a spada tratta come un cavaliere di tutto rispetto.</p>
+          <p>Ora è arrivato il momento di ribaltare la situazione, la tradizione rimarrà viva e il tuo nome ne sarà il condottiero</p>
+          <p>Ci manchi. Questa canzone ci farà pensare a te.</p>
+        </div>
+
+        <div class="song-note">
+          <span class="song-note-icon" aria-hidden="true">♫</span>
+          <span><strong>Last Christmas</strong><small>Wham! · per sempre nei ricordi</small></span>
+        </div>
+
+        <div class="player-message" aria-live="polite" aria-atomic="true">
+          <button class="play-button" id="play-button" type="button" hidden>
+            <span aria-hidden="true">▶</span> Ascolta la canzone
+          </button>
+          <p class="player-status" id="player-status">La canzone ci raggiungerà tra poco.</p>
+        </div>
+
+        <a class="video-link" href="https://www.youtube.com/watch?v=E8gmARGvPlI" target="_blank" rel="noopener noreferrer">
+          Guarda il video originale <span aria-hidden="true">↗</span>
+        </a>
+      </section>
+
+      <footer class="footer">
+        <span>Non sei più qui, ma resti in ogni dicembre.</span>
+        <span class="footer-star" aria-hidden="true">✦</span>
+        <span>Ti ricordiamo con amore</span>
+      </footer>
+
+      <section class="playback-controls" aria-label="Controlli di riproduzione">
+        <button class="transport-button" id="transport-button" type="button" aria-label="Riproduci la canzone" disabled>
+          <span id="transport-icon" aria-hidden="true">▶</span>
+        </button>
+        <div class="timeline-control">
+          <div class="time-labels" aria-hidden="true">
+            <span id="current-time">0:00</span><span>/</span><span id="duration-time">0:00</span>
+          </div>
+        <label class="visually-hidden" for="timeline">Avanzamento del brano</label>
+          <input id="timeline" class="range-input timeline-range" type="range" min="0" max="0" step="0.1" value="0" disabled />
+        </div>
+        <div class="volume-control">
+          <span class="volume-icon" aria-hidden="true">♫</span>
+        <label class="visually-hidden" for="volume">Volume</label>
+          <input id="volume" class="range-input volume-range" type="range" min="0" max="100" step="1" value="100" disabled />
+        </div>
+      </section>
+    </main>
+  </div>
 </Layout>
+
+<script src="../scripts/player.ts"></script>

@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "workspaces": {
     "": {
-      "name": "dok-astro",
+      "name": "dok",
       "dependencies": {
         "astro": "^7.4.13",
       },
