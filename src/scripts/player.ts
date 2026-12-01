@@ -54,15 +54,31 @@ const currentTimeLabel = document.querySelector<HTMLSpanElement>('#current-time'
 const durationTimeLabel = document.querySelector<HTMLSpanElement>('#duration-time')
 const volume = document.querySelector<HTMLInputElement>('#volume')
 const playbackControls = document.querySelector<HTMLElement>('.playback-controls')
+const loadingCover = document.querySelector<HTMLElement>('#loading-cover')
+const memorial = document.querySelector<HTMLElement>('#memorial')
 
 if (
   playButton && playerStatus && videoStage && transportButton && transportIcon && timeline &&
-  currentTimeLabel && durationTimeLabel && volume && playbackControls
+  currentTimeLabel && durationTimeLabel && volume && playbackControls && loadingCover && memorial
 ) {
   let player: YouTubePlayer | undefined
+  let playerReady = false
   let hasStarted = false
   let isSeeking = false
   let controlsRevealed = false
+  let pageRevealed = false
+  let loadingTimeout: number | undefined
+
+  function revealPage(message?: string) {
+    if (message) playerStatus.textContent = message
+    if (pageRevealed) return
+
+    pageRevealed = true
+    memorial.inert = false
+    memorial.removeAttribute('aria-hidden')
+    loadingCover.classList.add('is-dismissed')
+    if (loadingTimeout !== undefined) window.clearTimeout(loadingTimeout)
+  }
 
   function formatTime(seconds: number) {
     if (!Number.isFinite(seconds) || seconds < 0) return '0:00'
@@ -103,7 +119,15 @@ if (
   function showPlayFallback(message: string) {
     if (hasStarted) return
     playerStatus.textContent = message
-    playButton.hidden = false
+    playButton.hidden = !playerReady
+  }
+
+  function startWithSound() {
+    if (!player || !playerReady) return
+    player.unMute()
+    player.playVideo()
+    playerStatus.textContent = 'Avvio della canzone…'
+    playButton.hidden = true
   }
 
   function createPlayer() {
@@ -124,6 +148,7 @@ if (
       },
       events: {
         onReady: () => {
+          playerReady = true
           const playerIframe = player?.getIframe()
           if (playerIframe && !playerIframe.allow.split(';').some((permission) => permission.trim() === 'autoplay')) {
             playerIframe.allow = [...playerIframe.allow.split(';'), 'autoplay']
@@ -136,14 +161,10 @@ if (
           volume.disabled = false
           volume.value = String(player?.isMuted() ? 0 : player?.getVolume() ?? 100)
           updateRangeFill(volume, Number(volume.value), 100)
-      playerStatus.textContent = 'Avvio di una canzone che conosciamo bene…'
+          playerStatus.textContent = 'Avvio di una canzone che conosciamo bene…'
           player?.playVideo()
           window.setInterval(updatePlaybackControls, 500)
           updatePlaybackControls()
-
-          window.setTimeout(() => {
-        showPlayFallback('Se la musica non è partita, puoi avviarla qui.')
-          }, 2200)
         },
         onStateChange: (event) => {
           updatePlaybackControls()
@@ -151,19 +172,22 @@ if (
             hasStarted = true
             videoStage.classList.add('is-playing')
             playButton.hidden = true
-        playerStatus.textContent = 'In riproduzione: “Last Christmas” dei Wham!'
-      } else if (event.data === window.YT?.PlayerState.PAUSED) {
-        playerStatus.textContent = 'La canzone è in pausa.'
-      } else if (event.data === window.YT?.PlayerState.ENDED) {
-        playerStatus.textContent = 'La canzone è terminata.'
-      }
-    },
-    onAutoplayBlocked: () => {
-      showPlayFallback('Per avviare la musica, il browser richiede un tocco.')
-    },
-    onError: () => {
-      playerStatus.textContent = 'Impossibile caricare il video. Puoi comunque guardarlo su YouTube.'
+            playerStatus.textContent = 'In riproduzione: “Last Christmas” dei Wham!'
+            revealPage()
+          } else if (event.data === window.YT?.PlayerState.PAUSED) {
+            playerStatus.textContent = 'La canzone è in pausa.'
+          } else if (event.data === window.YT?.PlayerState.ENDED) {
+            playerStatus.textContent = 'La canzone è terminata.'
+          }
+        },
+        onAutoplayBlocked: () => {
+          showPlayFallback('Per avviare la musica, il browser richiede un tocco.')
+          revealPage()
+        },
+        onError: () => {
+          const message = 'Impossibile caricare il video. Puoi comunque guardarlo su YouTube.'
           playButton.hidden = true
+          revealPage(message)
         },
       },
     })
@@ -181,17 +205,13 @@ if (
     script.src = 'https://www.youtube.com/iframe_api'
     script.async = true
     script.onerror = () => {
-    playerStatus.textContent = 'Impossibile raggiungere il video. Puoi aprirlo su YouTube.'
+      const message = 'Impossibile raggiungere il video. Puoi aprirlo su YouTube.'
+      revealPage(message)
     }
     document.head.append(script)
   }
 
-  playButton.addEventListener('click', () => {
-    player?.unMute()
-    player?.playVideo()
-    playerStatus.textContent = 'Avvio della canzone…'
-    playButton.hidden = true
-  })
+  playButton.addEventListener('click', startWithSound)
 
   transportButton.addEventListener('click', () => {
     if (!player || !window.YT) return
@@ -245,6 +265,16 @@ if (
   window.addEventListener('scroll', revealControlsAtPageBottom, { passive: true })
   window.addEventListener('resize', revealControlsAtPageBottom)
   revealControlsAtPageBottom()
+
+  loadingTimeout = window.setTimeout(() => {
+    if (pageRevealed) return
+
+    const message = playerReady
+      ? 'Il video sta impiegando troppo tempo. Puoi avviare la canzone o aprirla su YouTube.'
+      : 'Il video non è disponibile al momento. Puoi comunque aprirlo su YouTube.'
+    if (playerReady) showPlayFallback(message)
+    revealPage(message)
+  }, 15000)
 
   window.setTimeout(loadYouTubeApi, 2000)
 }

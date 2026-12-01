@@ -13,7 +13,11 @@ import Layout from '../layouts/Layout.astro';
       <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
     </div>
 
-    <main class="memorial">
+    <div class="loading-cover" id="loading-cover" role="status" aria-label="Caricamento del video">
+      <span class="loading-spinner" aria-hidden="true"></span>
+    </div>
+
+    <main class="memorial" id="memorial" inert aria-hidden="true">
       <header class="topline">
         <a class="wordmark" href="#home" aria-label="Un dicembre per te, inizio">UN DICEMBRE PER TE</a>
         <span class="topline-note">Una luce che resta accesa</span>

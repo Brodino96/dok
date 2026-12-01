@@ -43,6 +43,37 @@ a { color: inherit; }
     linear-gradient(145deg, #191916 0%, #171a17 48%, #101310 100%);
 }
 
+.loading-cover {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 40%, rgb(116 49 39 / 18%), transparent 58%),
+    linear-gradient(145deg, rgb(20 21 18 / 98%), rgb(13 16 14 / 98%));
+  transition: opacity 850ms ease, visibility 0s linear 850ms;
+}
+
+.loading-cover.is-dismissed {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-spinner {
+  width: 46px;
+  height: 46px;
+  border: 3px solid rgb(255 250 241 / 16%);
+  border-top-color: var(--gold);
+  border-right-color: rgb(215 183 131 / 58%);
+  border-radius: 50%;
+  animation: loading-spin 850ms linear infinite;
+}
+
+@keyframes loading-spin {
+  to { transform: rotate(360deg); }
+}
+
 .video-stage, .atmosphere, .snow {
   position: fixed;
   inset: 0;
